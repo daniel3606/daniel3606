@@ -177,7 +177,7 @@ def hero():
         y = ly + idx * LH
         if kind == "cmd":
             # prompt appears with the line, command is revealed char by char
-            term.append(f'<g visibility="hidden"><text y="{y}">{spans(prompt, lx)}</text>{visibility([(start - 0.25, CYCLE)])}</g>')
+            term.append(f'<g visibility="hidden"><text y="{y}">{spans(prompt, lx)}</text>{visibility([(0 if idx == 0 else start - 0.25, CYCLE)])}</g>')
             cid = f"c{idx}"
             n = len(payload)
             cx = lx + plen * ADV
