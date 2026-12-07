@@ -189,8 +189,8 @@ def hero():
     )
     term.append(caret)
 
-    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="Pixel Daniel in a hoodie coding at a laptop while a terminal fills in">
-<title>Daniel Lim</title>
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="3606, Daniel's pixel alter ego, coding at a laptop while a terminal fills in">
+<title>Daniel Lim and 3606</title>
 <rect width="{W}" height="{H}" rx="16" fill="{BG}"/>
 <g shape-rendering="crispEdges">{"".join(parts)}</g>
 <g font-family="{FONT}" font-size="{FS}">{"".join(term)}</g>
@@ -212,7 +212,7 @@ def moments(step=1.4):
         frames.append(f'<g>{rects(rows, 0, 0, p)}<animate attributeName="visibility" dur="{dur}s" '
                       f'repeatCount="indefinite" calcMode="discrete" keyTimes="{kt}" values="{vals}"/></g>')
     names = ", ".join(n for n, _ in SPR["cycle"])
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {side} {side}" width="{side}" height="{side}" role="img" aria-label="Pixel Daniel in a few moments: {names}">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {side} {side}" width="{side}" height="{side}" role="img" aria-label="3606, Daniel's pixel alter ego, in a few moments: {names}">
 <g shape-rendering="crispEdges">{"".join(frames)}</g>
 </svg>
 '''

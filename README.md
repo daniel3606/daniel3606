@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/hero.svg" width="100%" alt="Pixel Daniel in a hoodie coding at a laptop while a terminal beside him fills in">
+  <img src="./assets/hero.svg" width="100%" alt="3606, my pixel alter ego, coding at a laptop while a terminal beside him fills in">
 </p>
 
 ### Hi, I'm Daniel
@@ -42,5 +42,5 @@ More, with the engineering behind each one, at **[daniellimportfolio.com](https:
 <p align="center">
   <img src="./assets/moments.svg" width="120" alt="">
   <br>
-  <sub>let me make something cool</sub>
+  <sub>that's 3606, my pixel alter ego · let me make something cool</sub>
 </p>
