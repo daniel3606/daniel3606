@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/hero.svg" width="100%" alt="A pixel octopus in a blue hoodie typing at a keyboard while a terminal beside it fills in">
+  <img src="./assets/hero.svg" width="100%" alt="Pixel Daniel in a hoodie coding at a laptop while a terminal beside him fills in">
 </p>
 
 ### Hi, I'm Daniel
@@ -27,20 +27,20 @@ More, with the engineering behind each one, at **[daniellimportfolio.com](https:
 #### What I build with
 
 <p>
-  <img src="https://img.shields.io/badge/Swift-0d1117?style=flat-square&logo=swift&logoColor=f4977f" alt="Swift">
-  <img src="https://img.shields.io/badge/SwiftUI-0d1117?style=flat-square&logo=swift&logoColor=f4977f" alt="SwiftUI">
-  <img src="https://img.shields.io/badge/Rust-0d1117?style=flat-square&logo=rust&logoColor=f4977f" alt="Rust">
-  <img src="https://img.shields.io/badge/React_Native-0d1117?style=flat-square&logo=react&logoColor=f4977f" alt="React Native">
-  <img src="https://img.shields.io/badge/TypeScript-0d1117?style=flat-square&logo=typescript&logoColor=f4977f" alt="TypeScript">
-  <img src="https://img.shields.io/badge/Python-0d1117?style=flat-square&logo=python&logoColor=f4977f" alt="Python">
-  <img src="https://img.shields.io/badge/Supabase-0d1117?style=flat-square&logo=supabase&logoColor=f4977f" alt="Supabase">
-  <img src="https://img.shields.io/badge/Figma-0d1117?style=flat-square&logo=figma&logoColor=f4977f" alt="Figma">
+  <img src="https://img.shields.io/badge/Swift-0d1117?style=flat-square&logo=swift&logoColor=f2c250" alt="Swift">
+  <img src="https://img.shields.io/badge/SwiftUI-0d1117?style=flat-square&logo=swift&logoColor=f2c250" alt="SwiftUI">
+  <img src="https://img.shields.io/badge/Rust-0d1117?style=flat-square&logo=rust&logoColor=f2c250" alt="Rust">
+  <img src="https://img.shields.io/badge/React_Native-0d1117?style=flat-square&logo=react&logoColor=f2c250" alt="React Native">
+  <img src="https://img.shields.io/badge/TypeScript-0d1117?style=flat-square&logo=typescript&logoColor=f2c250" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Python-0d1117?style=flat-square&logo=python&logoColor=f2c250" alt="Python">
+  <img src="https://img.shields.io/badge/Supabase-0d1117?style=flat-square&logo=supabase&logoColor=f2c250" alt="Supabase">
+  <img src="https://img.shields.io/badge/Figma-0d1117?style=flat-square&logo=figma&logoColor=f2c250" alt="Figma">
 </p>
 
 <br>
 
 <p align="center">
-  <img src="./assets/octopus-typing.svg" width="72" alt="">
+  <img src="./assets/moments.svg" width="120" alt="">
   <br>
   <sub>let me make something cool</sub>
 </p>

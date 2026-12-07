@@ -1,37 +1,24 @@
-"""Builds the GitHub profile hero: the portfolio octopus typing at a keyboard
-while a terminal beside it fills in. Pure SVG + SMIL so it animates inside
-GitHub's <img> (no scripts, no external fonts). Run: python3 build.py"""
+"""Builds the GitHub profile art from sprites.json (exported from the Figma
+character file, boards 24-28):
+  hero.svg     Daniel coding at a laptop while a terminal beside him fills in
+  moments.svg  a small loop through a few of the 51 moments
+Pure SVG + SMIL so it animates inside GitHub's <img> (no scripts, no
+external fonts). Run: python3 build.py"""
 
+import json
 from pathlib import Path
 
-OUT = Path(__file__).parent / "assets"
+HERE = Path(__file__).parent
+OUT = HERE / "assets"
+SPR = json.loads((HERE / "sprites.json").read_text())
+PAL = SPR["pal"]
 CYCLE = 14.0          # seconds for the whole loop
 TYPE_MS = 0.075       # per typed character
-P = 12                # px per sprite pixel
+P = 8                 # px per sprite pixel
 
 BG, PANEL, BORDER = "#0d1117", "#161b22", "#30363d"
-HOOD, BODY, EYE = "#3b5998", "#f4977f", "#25242b"
-KEY, KEY_HI, KEY_LIT = "#9aa0a6", "#c9ced3", "#8fb0f0"
+SKIN, EYE, ACCENT = PAL["S"], PAL["E"], PAL["Y"]
 TXT, MUTED, PATH, OK = "#e6edf3", "#8b949e", "#8fb0f0", "#3fb950"
-
-# Same sprite as src/components/mascot/poses.js `typing`, minus the leg row
-# (row 8), which is drawn per frame below.
-BASE = [
-    "...BBBBBBB...",
-    "..BBBBBBBBB..",
-    "..BSSSSSSSB..",
-    "..BSSSSSSSB..",
-    "..BSSSSSSSB..",
-    ".BBBBBBBBBBB.",
-    ".SBBBBBBBBBS.",
-    ".S.S.S.S.S.S.",
-    ".............",
-    "ggggggggggggg",
-    "gGgGgGgGgGgGg",
-]
-LEGS_TYPING = ["...S...S.....", ".....S...S...", "...S.....S...", ".....S.S....."]
-LEGS_IDLE = "....S...S...."
-EYES = {"center": (3, 7), "right": (4, 8)}
 
 # Terminal script: (kind, text). "cmd" is typed, "out" appears at once.
 SCRIPT = [
@@ -42,7 +29,7 @@ SCRIPT = [
     ("cmd", "git push origin main"),
     ("out", [("✓ ", OK), ("another one shipped", MUTED)]),
     ("cmd", "echo $MOTTO"),
-    ("out", [("let me make something cool", BODY)]),
+    ("out", [("let me make something cool", ACCENT)]),
 ]
 
 FONT = "ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace"
@@ -53,13 +40,18 @@ def esc(s):
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-def rects(rows, ox, oy, pal, skip_dot=True):
+def rects(rows, ox, oy, p=P, skip="."):
+    """One rect per run of a colour on a row."""
     out = []
     for y, row in enumerate(rows):
-        for x, c in enumerate(row):
-            if c == "." and skip_dot:
-                continue
-            out.append(f'<rect x="{ox + x * P}" y="{oy + y * P}" width="{P}" height="{P}" fill="{pal[c]}"/>')
+        x = 0
+        while x < len(row):
+            c, j = row[x], x
+            while j < len(row) and row[j] == c:
+                j += 1
+            if c not in skip:
+                out.append(f'<rect x="{ox + x * p}" y="{oy + y * p}" width="{(j - x) * p}" height="{p}" fill="{PAL[c]}"/>')
+            x = j
     return "".join(out)
 
 
@@ -101,54 +93,32 @@ def hero():
     lines, typing, end = build_timeline()
     assert end < CYCLE - 2, end
 
-    # ---- octopus -------------------------------------------------------
-    ox, oy = 60, 104
-    pal = {"B": HOOD, "S": BODY, "E": EYE, "g": KEY, "G": KEY_HI}
-    parts = [rects(BASE, ox, oy, pal)]
+    # ---- Daniel at the laptop -----------------------------------------
+    rows = SPR["coding"]
+    ox, oy = (300 - len(rows[0]) * P) // 2, (H - len(rows) * P) // 2
+    parts = [rects(rows, ox, oy, skip=".E")]
+    eyes = [(x, y) for y, r in enumerate(rows) for x, c in enumerate(r) if c == "E"]
 
-    # leg frames: cycle through typing frames while typing, idle otherwise
-    frame_windows = {i: [] for i in range(len(LEGS_TYPING))}
-    idle_windows, step = [], 0.15
-    cur = 0.0
-    for a, b in typing:
-        if a > cur:
-            idle_windows.append((cur, a))
-        t, i = a, 0
-        while t < b:
-            frame_windows[i % 4].append((t, min(t + step, b)))
-            t += step
-            i += 1
-        cur = b
-    idle_windows.append((cur, CYCLE))
-
-    for i, legs in enumerate(LEGS_TYPING):
-        g = rects([legs], ox, oy + 8 * P, pal)
-        # light the key under each leg
-        for x, c in enumerate(legs):
-            if c == "S":
-                g += f'<rect x="{ox + x * P}" y="{oy + 10 * P}" width="{P}" height="{P}" fill="{KEY_LIT}"/>'
-        parts.append(f'<g visibility="hidden">{g}{visibility(frame_windows[i])}</g>')
-    parts.append(f'<g visibility="hidden">{rects([LEGS_IDLE], ox, oy + 8 * P, pal)}{visibility(idle_windows)}</g>')
-
-    # eyes: look at the screen (right) while output shows, blink now and then
+    # eyes: on the laptop while typing, glance right at the terminal while
+    # output shows, blink now and then
     out_windows = [(s, s + 0.9) for k, _, s, _ in lines if k == "out"]
     blinks = [(2.9, 3.03), (end + 1.2, end + 1.33), (end + 1.5, end + 1.63)]
-    def eye_rects(cols, rows=(3, 4)):
-        return "".join(f'<rect x="{ox + c * P}" y="{oy + r * P}" width="{P}" height="{P}" fill="{EYE}"/>'
-                       for c in cols for r in rows)
-    center_w = []
-    cur = 0.0
+    def eye_rects(dx=0, low_only=False):
+        bottom = max(y for _, y in eyes)
+        return "".join(f'<rect x="{ox + (x + dx) * P}" y="{oy + y * P}" width="{P}" height="{P}" fill="{EYE}"/>'
+                       for x, y in eyes if not low_only or y == bottom)
+    # the skin under a glancing eye
+    skin = "".join(f'<rect x="{ox + x * P}" y="{oy + y * P}" width="{P}" height="{P}" fill="{SKIN}"/>' for x, y in eyes)
+    center_w, cur = [], 0.0
     for a, b in sorted(out_windows + blinks):
         if a > cur:
             center_w.append((cur, a))
         cur = max(cur, b)
     center_w.append((cur, CYCLE))
-    parts.append(f'<g visibility="hidden">{eye_rects(EYES["center"])}{visibility(center_w)}</g>')
-    parts.append(f'<g visibility="hidden">{eye_rects(EYES["right"])}{visibility(out_windows)}</g>')
-    parts.append(f'<g visibility="hidden">{eye_rects(EYES["center"], rows=(4,))}{visibility(blinks)}</g>')
-
-    # desk line under the keyboard
-    parts.append(f'<rect x="{ox - 24}" y="{oy + 11 * P + 4}" width="{13 * P + 48}" height="4" rx="2" fill="{BORDER}"/>')
+    parts.append(skin)
+    parts.append(f'<g visibility="hidden">{eye_rects()}{visibility(center_w)}</g>')
+    parts.append(f'<g visibility="hidden">{eye_rects(dx=1)}{visibility(out_windows)}</g>')
+    parts.append(f'<g visibility="hidden">{eye_rects(low_only=True)}{visibility(blinks)}</g>')
 
     # ---- terminal ------------------------------------------------------
     tx, ty, tw, th = 300, 28, 552, 284
@@ -161,7 +131,7 @@ def hero():
     term.append(f'<text x="{tx + tw / 2}" y="{ty + 22}" fill="{MUTED}" font-size="12" text-anchor="middle">daniel — zsh</text>')
 
     lx, ly = tx + 20, ty + 62
-    prompt = [("~ ", PATH), ("$ ", BODY)]
+    prompt = [("~ ", PATH), ("$ ", ACCENT)]
     plen = sum(len(s) for s, _ in prompt)
 
     def spans(segs, x0):
@@ -211,7 +181,7 @@ def hero():
     ys = [ys[0]] + ys
     kt = ";".join(f"{t / CYCLE:.5f}" for t in times)
     caret = (
-        f'<rect width="{ADV:.2f}" height="18" fill="{BODY}" opacity="0.85">'
+        f'<rect width="{ADV:.2f}" height="18" fill="{ACCENT}" opacity="0.85">'
         f'<animate attributeName="x" dur="{CYCLE}s" repeatCount="indefinite" calcMode="discrete" keyTimes="{kt}" values="{";".join(f"{x:.2f}" for x in xs)}"/>'
         f'<animate attributeName="y" dur="{CYCLE}s" repeatCount="indefinite" calcMode="discrete" keyTimes="{kt}" values="{";".join(f"{y:.2f}" for y in ys)}"/>'
         f'<animate attributeName="opacity" dur="1s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5" values="0.85;0"/>'
@@ -219,7 +189,7 @@ def hero():
     )
     term.append(caret)
 
-    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="A pixel octopus in a blue hoodie typing at a keyboard while a terminal fills in">
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="Pixel Daniel in a hoodie coding at a laptop while a terminal fills in">
 <title>Daniel Lim</title>
 <rect width="{W}" height="{H}" rx="16" fill="{BG}"/>
 <g shape-rendering="crispEdges">{"".join(parts)}</g>
@@ -229,25 +199,21 @@ def hero():
     return svg
 
 
-def avatar():
-    """Square, typing-only loop: usable as a GitHub avatar source or a small badge."""
-    s = 13 * P + 2 * 24
-    ox, oy = 24, 24 + 6
-    pal = {"B": HOOD, "S": BODY, "E": EYE, "g": KEY, "G": KEY_HI}
-    eyes = "".join(f'<rect x="{ox + c * P}" y="{oy + r * P}" width="{P}" height="{P}" fill="{EYE}"/>'
-                   for c in EYES["center"] for r in (3, 4))
+def moments(step=1.4):
+    """A few of the 51 moments, one after another, on a transparent square."""
+    p, n = 3, len(SPR["cycle"])
+    side = 48 * p
+    dur = step * n
     frames = []
-    for i, legs in enumerate(LEGS_TYPING):
-        g = rects([legs], ox, oy + 8 * P, pal)
-        for x, c in enumerate(legs):
-            if c == "S":
-                g += f'<rect x="{ox + x * P}" y="{oy + 10 * P}" width="{P}" height="{P}" fill="{KEY_LIT}"/>'
-        kt = f"0;{i / 4:.2f};{(i + 1) / 4:.2f}" if i else "0;0.25"
+    for i, (name, rows) in enumerate(SPR["cycle"]):
+        a, b = i / n, (i + 1) / n
+        kt = f"0;{a:.4f};{b:.4f}" if i else f"0;{b:.4f}"
         vals = "hidden;visible;hidden" if i else "visible;hidden"
-        frames.append(f'<g>{g}<animate attributeName="visibility" dur="0.6s" repeatCount="indefinite" calcMode="discrete" keyTimes="{kt}" values="{vals}"/></g>')
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {s} {s}" width="{s}" height="{s}" role="img" aria-label="A pixel octopus in a blue hoodie typing">
-<rect width="{s}" height="{s}" rx="20" fill="{BG}"/>
-<g shape-rendering="crispEdges">{rects(BASE, ox, oy, pal)}{eyes}{"".join(frames)}</g>
+        frames.append(f'<g>{rects(rows, 0, 0, p)}<animate attributeName="visibility" dur="{dur}s" '
+                      f'repeatCount="indefinite" calcMode="discrete" keyTimes="{kt}" values="{vals}"/></g>')
+    names = ", ".join(n for n, _ in SPR["cycle"])
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {side} {side}" width="{side}" height="{side}" role="img" aria-label="Pixel Daniel in a few moments: {names}">
+<g shape-rendering="crispEdges">{"".join(frames)}</g>
 </svg>
 '''
 
@@ -255,5 +221,5 @@ def avatar():
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     (OUT / "hero.svg").write_text(hero())
-    (OUT / "octopus-typing.svg").write_text(avatar())
+    (OUT / "moments.svg").write_text(moments())
     print("wrote", *sorted(p.name for p in OUT.iterdir()))
